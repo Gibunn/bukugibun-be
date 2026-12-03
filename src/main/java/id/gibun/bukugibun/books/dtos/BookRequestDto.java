@@ -1,12 +1,22 @@
 package id.gibun.bukugibun.books.dtos;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 import java.util.UUID;
 
-public class UpdateBookRequestDto {
+public class BookRequestDto {
+
     private UUID id;
+    @NotBlank(message = "Judul buku tidak boleh kosong")
+    @Size(max = 255, message = "Judul buku maksimal 255 karakter")
     private String title;
+    @NotBlank(message = "Nama penulis tidak boleh kosong")
+    @Size(max = 255, message = "Nama penulis maksimal 255 karakter")
     private String author;
     private int totalPage;
+    @NotBlank(message = "Format tidak boleh kosong")
+    @Size(max = 255, message = "Format maksimal 255 karakter")
     private String format;
     private String notes;
 

@@ -1,8 +1,10 @@
 package id.gibun.bukugibun.books.services;
 
-import id.gibun.bukugibun.books.dtos.UpdateBookRequestDto;
+import id.gibun.bukugibun.books.dtos.ResponseDto;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import id.gibun.bukugibun.books.dtos.CreateBookRequestDto;
+import id.gibun.bukugibun.books.dtos.BookRequestDto;
 import id.gibun.bukugibun.books.entities.BookEntity;
 import id.gibun.bukugibun.books.interfaces.BookService;
 import id.gibun.bukugibun.books.repository.BookRepository;
@@ -21,19 +23,25 @@ public class BookImplService implements BookService {
     }
 
     @Override
-    public BookEntity addBook(CreateBookRequestDto request) {
+    public ResponseEntity<ResponseDto<BookEntity>> addBook(BookRequestDto request) {
         BookEntity body = new BookEntity();
 
+        body.setProgressPage(0);
         body.setId(UUID.randomUUID());
+        body.setStatus("Ingin dibaca");
+        body.setNotes(request.getNotes());
         body.setTitle(request.getTitle());
         body.setAuthor(request.getAuthor());
         body.setFormat(request.getFormat());
         body.setTotalPage(request.getTotalPage());
-        body.setNotes(request.getNotes());
-        body.setProgressPage(0);
-        body.setStatus("Ingin dibaca");
 
-        return bookRepository.save(body);
+        ResponseDto<BookEntity> response = new ResponseDto<>(
+                        "Success",
+                        "Berhasil membuat buku",
+                        bookRepository.save(body)
+                );
+
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
     @Override
     public List<BookEntity> getAllBooks() {
@@ -42,7 +50,7 @@ public class BookImplService implements BookService {
     @Override
     public Optional<BookEntity> getBookById(UUID id) { return bookRepository.findById(id); }
     @Override
-    public BookEntity updateBook(UpdateBookRequestDto request) {
+    public BookEntity updateBook(BookRequestDto request) {
         BookEntity findBook = bookRepository.findById(request.getId())
                 .orElseThrow(() -> new RuntimeException("Buku tidak ditemukan"));
 
