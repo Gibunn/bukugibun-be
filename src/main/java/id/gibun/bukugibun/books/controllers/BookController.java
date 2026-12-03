@@ -1,12 +1,14 @@
 package id.gibun.bukugibun.books.controllers;
 
-import id.gibun.bukugibun.books.dtos.ResponseDto;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import id.gibun.bukugibun.books.dtos.ResponseDto;
+import org.springframework.web.bind.annotation.*;
 import id.gibun.bukugibun.books.dtos.BookRequestDto;
 import id.gibun.bukugibun.books.entities.BookEntity;
 import id.gibun.bukugibun.books.interfaces.BookService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import id.gibun.bukugibun.books.dtos.UpdateBookStatusRequestDto;
+import id.gibun.bukugibun.books.dtos.UpdateBookProgressRequestDto;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,19 +27,44 @@ public class BookController {
     public ResponseEntity<ResponseDto<BookEntity>> addBook(@Valid @RequestBody BookRequestDto request) {
         return service.addBook(request);
     }
+
     @GetMapping
     public List<BookEntity> getAllBooks() {
         return service.getAllBooks();
     }
+
     @GetMapping("/{id}")
-    public Optional<BookEntity> getBookById(@PathVariable UUID id) { return service.getBookById(id); }
+    public Optional<BookEntity> getBookById(@PathVariable UUID id) {
+        return service.getBookById(id);
+    }
+
     @PutMapping("/{id}")
     public BookEntity updateBook(@PathVariable UUID id, @RequestBody BookRequestDto request) {
         request.setId(id);
         return service.updateBook(request);
     }
+
     @DeleteMapping("/{id}")
     public String deleteBook(@PathVariable UUID id) {
         return service.deleteBook(id);
     }
+
+    @PatchMapping("/status/{id}")
+    public ResponseEntity<ResponseDto<BookEntity>> updateBookStatus(
+            @PathVariable UUID id,
+            @RequestBody UpdateBookStatusRequestDto body
+    ) {
+      body.setId(id);
+      return service.updateBookStatus(body);
+    }
+
+    @PatchMapping("/progress/{id}")
+    public ResponseEntity<ResponseDto<BookEntity>> updateBookProgress(
+            @PathVariable UUID id,
+            @RequestBody UpdateBookProgressRequestDto body
+    ) {
+        body.setId(id);
+        return service.updateBookProgress(body);
+    }
+
 }
