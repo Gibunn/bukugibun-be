@@ -14,7 +14,7 @@ import java.util.UUID;
 public interface BookService {
     ResponseEntity<ResponseDto<BookEntity>> addBook(BookRequestDto book);
     ResponseEntity<ResponseDto<List<BookEntity>>> getAllBooks(String status);
-    Optional<BookEntity> getBookById(UUID id);
+    ResponseEntity<ResponseDto<Optional<BookEntity>>> getBookById(UUID id);
     BookEntity updateBook(BookRequestDto book);
     String deleteBook(UUID id);
     ResponseEntity<ResponseDto<BookEntity>> updateBookStatus(UpdateBookStatusRequestDto data);

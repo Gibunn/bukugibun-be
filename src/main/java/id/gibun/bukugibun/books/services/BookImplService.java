@@ -76,7 +76,17 @@ public class BookImplService implements BookService {
     }
 
     @Override
-    public Optional<BookEntity> getBookById(UUID id) { return bookRepository.findById(id); }
+    public ResponseEntity<ResponseDto<Optional<BookEntity>>> getBookById(UUID id) {
+        ResponseDto<Optional<BookEntity>> response;
+
+        response = new ResponseDto<>(
+                "Success",
+                "Berhasil mengambil buku berdasarkan id " + id,
+                bookRepository.findById(id)
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
 
     @Override
     public BookEntity updateBook(BookRequestDto request) {

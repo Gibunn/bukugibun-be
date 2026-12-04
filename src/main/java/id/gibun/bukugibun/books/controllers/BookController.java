@@ -34,7 +34,7 @@ public class BookController {
     }
 
     @GetMapping("/{id}")
-    public Optional<BookEntity> getBookById(@PathVariable UUID id) {
+    public ResponseEntity<ResponseDto<Optional<BookEntity>>> getBookById(@PathVariable UUID id) {
         return service.getBookById(id);
     }
 
