@@ -1,6 +1,8 @@
 package id.gibun.bukugibun.books.services;
 
+import jakarta.persistence.EntityManager;
 import org.springframework.http.HttpStatus;
+import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.http.ResponseEntity;
 import id.gibun.bukugibun.books.dtos.ResponseDto;
@@ -8,17 +10,21 @@ import id.gibun.bukugibun.books.dtos.BookRequestDto;
 import id.gibun.bukugibun.books.entities.BookEntity;
 import id.gibun.bukugibun.books.interfaces.BookService;
 import id.gibun.bukugibun.books.repository.BookRepository;
+import org.springframework.transaction.annotation.Transactional;
 import id.gibun.bukugibun.books.dtos.UpdateBookStatusRequestDto;
 import id.gibun.bukugibun.books.dtos.UpdateBookProgressRequestDto;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
+import java.util.Optional;
 
 @Service
 public class BookImplService implements BookService {
 
-    BookRepository bookRepository;
+    private final BookRepository bookRepository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     public BookImplService(BookRepository bookRepository) {
         this.bookRepository = bookRepository;
@@ -112,16 +118,19 @@ public class BookImplService implements BookService {
     }
 
     @Override
+    @Transactional
     public ResponseEntity<ResponseDto<BookEntity>> updateBookProgress(UpdateBookProgressRequestDto data) {
         BookEntity findByBookId = bookRepository.findById(data.getId())
                 .orElseThrow(() -> new RuntimeException("Buku tidak ditemukan"));
+
+        BookEntity saved;
 
         if (data.getIncrease() > 0) {
             if (findByBookId.getProgressPage() == findByBookId.getTotalPage()) {
                 ResponseDto<BookEntity> response = new ResponseDto<>(
                         "Success",
                         "Halaman sudah habis",
-                        bookRepository.save(findByBookId)
+                        findByBookId
                 );
 
                 return new ResponseEntity<>(response, HttpStatus.OK);
@@ -135,10 +144,13 @@ public class BookImplService implements BookService {
                 findByBookId.setStatus("Dibaca");
             }
 
+            saved = bookRepository.saveAndFlush(findByBookId);
+            entityManager.refresh(saved);
+
             ResponseDto<BookEntity> response = new ResponseDto<>(
                     "Success",
                     "Berhasil update progress buku",
-                    bookRepository.save(findByBookId)
+                    saved
             );
 
             return new ResponseEntity<>(response, HttpStatus.OK);
@@ -153,10 +165,13 @@ public class BookImplService implements BookService {
                     findByBookId.setStatus("Ingin dibaca");
                 }
 
+                saved = bookRepository.saveAndFlush(findByBookId);
+                entityManager.refresh(saved);
+
                 ResponseDto<BookEntity> response = new ResponseDto<>(
                         "Success",
                         "Berhasil update progress buku",
-                        bookRepository.save(findByBookId)
+                        saved
                 );
 
                 return new ResponseEntity<>(response, HttpStatus.OK);
@@ -166,7 +181,7 @@ public class BookImplService implements BookService {
         ResponseDto<BookEntity> response = new ResponseDto<>(
                 "Success",
                 "Berhasil update progress buku",
-                bookRepository.save(findByBookId)
+                findByBookId
         );
 
         return new ResponseEntity<>(response, HttpStatus.OK);
