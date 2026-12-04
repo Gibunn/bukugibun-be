@@ -47,8 +47,26 @@ public class BookImplService implements BookService {
     }
 
     @Override
-    public List<BookEntity> getAllBooks() {
-        return bookRepository.findAll();
+    public ResponseEntity<ResponseDto<List<BookEntity>>> getAllBooks(String status) {
+        ResponseDto<List<BookEntity>> response;
+
+        if (status != null) {
+            response = new ResponseDto<>(
+                    "Success",
+                    "Berhasil mengambil buku berdasarkan query parameter",
+                    bookRepository.findByStatus(status)
+            );
+
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }
+
+        response = new ResponseDto<>(
+                "Success",
+                "Berhasil mengambil buku",
+                bookRepository.findAll()
+        );
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
     }
 
     @Override
@@ -113,6 +131,27 @@ public class BookImplService implements BookService {
 
             if (findByBookId.getProgressPage() == findByBookId.getTotalPage()) {
                 findByBookId.setStatus("Selesai");
+            } else {
+                findByBookId.setStatus("Dibaca");
+            }
+
+            ResponseDto<BookEntity> response = new ResponseDto<>(
+                    "Success",
+                    "Berhasil update progress buku",
+                    bookRepository.save(findByBookId)
+            );
+
+            return new ResponseEntity<>(response, HttpStatus.OK);
+
+        } else if (data.getDecrease() >= 0) {
+            findByBookId.setProgressPage(Math.max(findByBookId.getProgressPage() - data.getDecrease(), 0));
+
+            if (findByBookId.getProgressPage() < findByBookId.getTotalPage()) {
+                if (findByBookId.getStatus().equals("Selesai") || findByBookId.getProgressPage() != 0) {
+                    findByBookId.setStatus("Dibaca");
+                } else {
+                    findByBookId.setStatus("Ingin dibaca");
+                }
 
                 ResponseDto<BookEntity> response = new ResponseDto<>(
                         "Success",
@@ -121,23 +160,6 @@ public class BookImplService implements BookService {
                 );
 
                 return new ResponseEntity<>(response, HttpStatus.OK);
-            }
-
-        } else if (data.getDecrease() <= findByBookId.getProgressPage() && data.getDecrease() >= 0) {
-            findByBookId.setProgressPage(findByBookId.getProgressPage() - data.getDecrease());
-
-            if (findByBookId.getProgressPage() < findByBookId.getTotalPage()) {
-                if (findByBookId.getStatus().equals("Selesai")) {
-                    findByBookId.setStatus("Dibaca");
-
-                    ResponseDto<BookEntity> response = new ResponseDto<>(
-                            "Success",
-                            "Berhasil update progress buku",
-                            bookRepository.save(findByBookId)
-                    );
-
-                    return new ResponseEntity<>(response, HttpStatus.OK);
-                }
             }
         }
 

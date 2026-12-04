@@ -29,8 +29,8 @@ public class BookController {
     }
 
     @GetMapping
-    public List<BookEntity> getAllBooks() {
-        return service.getAllBooks();
+    public ResponseEntity<ResponseDto<List<BookEntity>>> getAllBooks(@RequestParam(required = false) String status) {
+        return service.getAllBooks(status);
     }
 
     @GetMapping("/{id}")
