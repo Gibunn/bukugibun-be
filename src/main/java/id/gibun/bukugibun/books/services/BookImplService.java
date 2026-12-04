@@ -61,8 +61,8 @@ public class BookImplService implements BookService {
 
         findBookById.setTitle(request.getTitle());
         findBookById.setAuthor(request.getAuthor());
-        findBookById.setTotalPage(request.getTotalPage());
         findBookById.setFormat(request.getFormat());
+        findBookById.setTotalPage(request.getTotalPage());
 
         return bookRepository.save(findBookById);
     }

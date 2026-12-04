@@ -1,9 +1,10 @@
 package id.gibun.bukugibun.books.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
+import org.hibernate.annotations.Formula;
 
 import java.util.UUID;
 
@@ -27,6 +28,8 @@ public class BookEntity {
     private int progressPage;
     @Column(name = "status")
     private String status;
+    @Formula("ROUND(progresspage * 100.0 / NULLIF (totalpage, 0), 2)")
+    private Double readPercentage;
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -51,4 +54,7 @@ public class BookEntity {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public Double getReadPercentage() { return readPercentage; }
+    public void setReadPercentage(Double readPercentage) { this.readPercentage = readPercentage; }
 }
