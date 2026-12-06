@@ -2,7 +2,7 @@ package id.gibun.bukugibun.books.controllers;
 
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import id.gibun.bukugibun.books.dtos.ResponseDto;
+import id.gibun.bukugibun.books.dtos.BookResponseDto;
 import org.springframework.web.bind.annotation.*;
 import id.gibun.bukugibun.books.dtos.BookRequestDto;
 import id.gibun.bukugibun.books.entities.BookEntity;
@@ -24,17 +24,17 @@ public class BookController {
     }
 
     @PostMapping
-    public ResponseEntity<ResponseDto<BookEntity>> addBook(@Valid @RequestBody BookRequestDto request) {
+    public ResponseEntity<BookResponseDto<BookEntity>> addBook(@Valid @RequestBody BookRequestDto request) {
         return service.addBook(request);
     }
 
     @GetMapping
-    public ResponseEntity<ResponseDto<List<BookEntity>>> getAllBooks(@RequestParam(required = false) String status) {
+    public ResponseEntity<BookResponseDto<List<BookEntity>>> getAllBooks(@RequestParam(required = false) String status) {
         return service.getAllBooks(status);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseDto<Optional<BookEntity>>> getBookById(@PathVariable UUID id) {
+    public ResponseEntity<BookResponseDto<Optional<BookEntity>>> getBookById(@PathVariable UUID id) {
         return service.getBookById(id);
     }
 
@@ -50,7 +50,7 @@ public class BookController {
     }
 
     @PatchMapping("/status/{id}")
-    public ResponseEntity<ResponseDto<BookEntity>> updateBookStatus(
+    public ResponseEntity<BookResponseDto<BookEntity>> updateBookStatus(
             @PathVariable UUID id,
             @RequestBody UpdateBookStatusRequestDto body
     ) {
@@ -59,7 +59,7 @@ public class BookController {
     }
 
     @PatchMapping("/progress/{id}")
-    public ResponseEntity<ResponseDto<BookEntity>> updateBookProgress(
+    public ResponseEntity<BookResponseDto<BookEntity>> updateBookProgress(
             @PathVariable UUID id,
             @RequestBody UpdateBookProgressRequestDto body
     ) {

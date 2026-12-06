@@ -1,21 +1,24 @@
 package id.gibun.bukugibun.users.controllers;
 
-import id.gibun.bukugibun.config.JwtService;
-import id.gibun.bukugibun.users.entities.UserEntity;
-import id.gibun.bukugibun.users.repositories.UserRepository;
-import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import id.gibun.bukugibun.users.dtos.UserRegisterRequestDto;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import id.gibun.bukugibun.config.JwtService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import id.gibun.bukugibun.users.entities.UserEntity;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import id.gibun.bukugibun.users.repositories.UserRepository;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.userdetails.UserDetails;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 
 import java.util.Map;
 
@@ -40,17 +43,17 @@ public class UserController {
 
     @SecurityRequirements()
     @PostMapping("/auth/register")
-    public ResponseEntity<?> register(@RequestBody AuthRequest req) {
-        if (userRepository.existsByUsername(req.username())) {
+    public ResponseEntity<?> register(@RequestBody @Valid UserRegisterRequestDto req) {
+        if (userRepository.existsByUsername(req.getUsername())) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("error", "Username sudah dipakai"));
         }
 
         UserEntity user = new UserEntity();
 
-        user.setUsername(req.username());
-        user.setEmail(req.email());
-        user.setPassword(passwordEncoder.encode(req.password()));
+        user.setUsername(req.getPassword());
+        user.setEmail(req.getEmail());
+        user.setPassword(passwordEncoder.encode(req.getPassword()));
 
         userRepository.save(user);
 

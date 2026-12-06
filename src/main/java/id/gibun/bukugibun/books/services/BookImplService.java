@@ -5,7 +5,7 @@ import org.springframework.http.HttpStatus;
 import jakarta.persistence.PersistenceContext;
 import org.springframework.stereotype.Service;
 import org.springframework.http.ResponseEntity;
-import id.gibun.bukugibun.books.dtos.ResponseDto;
+import id.gibun.bukugibun.books.dtos.BookResponseDto;
 import id.gibun.bukugibun.books.dtos.BookRequestDto;
 import id.gibun.bukugibun.books.entities.BookEntity;
 import id.gibun.bukugibun.books.interfaces.BookService;
@@ -31,7 +31,7 @@ public class BookImplService implements BookService {
     }
 
     @Override
-    public ResponseEntity<ResponseDto<BookEntity>> addBook(BookRequestDto request) {
+    public ResponseEntity<BookResponseDto<BookEntity>> addBook(BookRequestDto request) {
         BookEntity body = new BookEntity();
 
         body.setProgressPage(0);
@@ -43,7 +43,7 @@ public class BookImplService implements BookService {
         body.setFormat(request.getFormat());
         body.setTotalPage(request.getTotalPage());
 
-        ResponseDto<BookEntity> response = new ResponseDto<>(
+        BookResponseDto<BookEntity> response = new BookResponseDto<>(
                         "Success",
                         "Berhasil membuat buku",
                         bookRepository.save(body)
@@ -53,11 +53,11 @@ public class BookImplService implements BookService {
     }
 
     @Override
-    public ResponseEntity<ResponseDto<List<BookEntity>>> getAllBooks(String status) {
-        ResponseDto<List<BookEntity>> response;
+    public ResponseEntity<BookResponseDto<List<BookEntity>>> getAllBooks(String status) {
+        BookResponseDto<List<BookEntity>> response;
 
         if (status != null) {
-            response = new ResponseDto<>(
+            response = new BookResponseDto<>(
                     "Success",
                     "Berhasil mengambil buku berdasarkan query parameter",
                     bookRepository.findByStatus(status)
@@ -66,7 +66,7 @@ public class BookImplService implements BookService {
             return new ResponseEntity<>(response, HttpStatus.OK);
         }
 
-        response = new ResponseDto<>(
+        response = new BookResponseDto<>(
                 "Success",
                 "Berhasil mengambil buku",
                 bookRepository.findAll()
@@ -76,10 +76,10 @@ public class BookImplService implements BookService {
     }
 
     @Override
-    public ResponseEntity<ResponseDto<Optional<BookEntity>>> getBookById(UUID id) {
-        ResponseDto<Optional<BookEntity>> response;
+    public ResponseEntity<BookResponseDto<Optional<BookEntity>>> getBookById(UUID id) {
+        BookResponseDto<Optional<BookEntity>> response;
 
-        response = new ResponseDto<>(
+        response = new BookResponseDto<>(
                 "Success",
                 "Berhasil mengambil buku berdasarkan id " + id,
                 bookRepository.findById(id)
@@ -112,13 +112,13 @@ public class BookImplService implements BookService {
     }
 
     @Override
-    public ResponseEntity<ResponseDto<BookEntity>> updateBookStatus(UpdateBookStatusRequestDto data) {
+    public ResponseEntity<BookResponseDto<BookEntity>> updateBookStatus(UpdateBookStatusRequestDto data) {
         BookEntity findBookById = bookRepository.findById(data.getId())
                 .orElseThrow(() -> new RuntimeException("Buku tidak ditemukan"));
 
         findBookById.setStatus(data.getStatus());
 
-        ResponseDto<BookEntity> response = new ResponseDto<>(
+        BookResponseDto<BookEntity> response = new BookResponseDto<>(
                 "Success",
                 "Berhasil update status buku",
                 bookRepository.save(findBookById)
@@ -129,7 +129,7 @@ public class BookImplService implements BookService {
 
     @Override
     @Transactional
-    public ResponseEntity<ResponseDto<BookEntity>> updateBookProgress(UpdateBookProgressRequestDto data) {
+    public ResponseEntity<BookResponseDto<BookEntity>> updateBookProgress(UpdateBookProgressRequestDto data) {
         BookEntity findByBookId = bookRepository.findById(data.getId())
                 .orElseThrow(() -> new RuntimeException("Buku tidak ditemukan"));
 
@@ -137,7 +137,7 @@ public class BookImplService implements BookService {
 
         if (data.getIncrease() > 0) {
             if (findByBookId.getProgressPage() == findByBookId.getTotalPage()) {
-                ResponseDto<BookEntity> response = new ResponseDto<>(
+                BookResponseDto<BookEntity> response = new BookResponseDto<>(
                         "Success",
                         "Halaman sudah habis",
                         findByBookId
@@ -157,7 +157,7 @@ public class BookImplService implements BookService {
             saved = bookRepository.saveAndFlush(findByBookId);
             entityManager.refresh(saved);
 
-            ResponseDto<BookEntity> response = new ResponseDto<>(
+            BookResponseDto<BookEntity> response = new BookResponseDto<>(
                     "Success",
                     "Berhasil update progress buku",
                     saved
@@ -178,7 +178,7 @@ public class BookImplService implements BookService {
                 saved = bookRepository.saveAndFlush(findByBookId);
                 entityManager.refresh(saved);
 
-                ResponseDto<BookEntity> response = new ResponseDto<>(
+                BookResponseDto<BookEntity> response = new BookResponseDto<>(
                         "Success",
                         "Berhasil update progress buku",
                         saved
@@ -188,7 +188,7 @@ public class BookImplService implements BookService {
             }
         }
 
-        ResponseDto<BookEntity> response = new ResponseDto<>(
+        BookResponseDto<BookEntity> response = new BookResponseDto<>(
                 "Success",
                 "Berhasil update progress buku",
                 findByBookId

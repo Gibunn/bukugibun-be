@@ -1,4 +1,4 @@
-package id.gibun.bukugibun.books.dtos;
+package id.gibun.bukugibun.lib;
 
 public class ResponseDto<T> {
     private String status;
